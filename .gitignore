@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+*.log
+ml-service/.venv/
+ml-service/.ultralytics/
+ml-service/.pytest_cache/
+ml-service/__pycache__/
+**/__pycache__/
+*.pyc
+backend/uploads/original/*
+backend/uploads/processed/*
+backend/uploads/.cache-store.json
+!backend/uploads/original/.gitkeep
+!backend/uploads/processed/.gitkeep
+ml-service/models/*.pt
+ml-service/weights/

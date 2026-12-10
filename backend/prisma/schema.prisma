@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Video {
+  id            String   @id @default(uuid()) @db.Uuid
+  filename      String
+  originalPath  String   @map("original_path")
+  processedPath String?  @map("processed_path")
+  duration      Float?
+  status        String   @default("uploaded")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  sessions MonitoringSession[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("videos")
+}
+
+model MonitoringSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  videoId          String?   @map("video_id") @db.Uuid
+  sourceType       String    @map("source_type")
+  totalObjects     Int       @default(0) @map("total_objects")
+  averageBeltSpeed Float?    @map("average_belt_speed")
+  status           String    @default("pending")
+  startedAt        DateTime  @default(now()) @map("started_at")
+  endedAt          DateTime? @map("ended_at")
+
+  video        Video?            @relation(fields: [videoId], references: [id], onDelete: SetNull)
+  detections   ObjectDetection[]
+  speedHistory SpeedHistory[]
+
+  @@index([sourceType])
+  @@index([status])
+  @@index([startedAt])
+  @@map("monitoring_sessions")
+}
+
+model ObjectDetection {
+  id          String    @id @default(uuid()) @db.Uuid
+  sessionId   String    @map("session_id") @db.Uuid
+  trackId     Int       @map("track_id")
+  objectSpeed Float?    @map("object_speed")
+  counted     Boolean   @default(false)
+  firstSeen   DateTime  @default(now()) @map("first_seen")
+  countedAt   DateTime? @map("counted_at")
+
+  session MonitoringSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([trackId])
+  @@index([counted])
+  @@map("object_detections")
+}
+
+model SpeedHistory {
+  id        String   @id @default(uuid()) @db.Uuid
+  sessionId String   @map("session_id") @db.Uuid
+  beltSpeed Float?   @map("belt_speed")
+  timestamp DateTime @default(now())
+
+  session MonitoringSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([timestamp])
+  @@map("speed_history")
+}
