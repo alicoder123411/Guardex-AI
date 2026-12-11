@@ -3,40 +3,34 @@ import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { env } from './config/environment.js';
-import { checkDatabaseHealth } from './config/database.js';
-import { checkMlHealth } from './services/ml.service.js';
-import videoRoutes from './routes/video.routes.js';
-import monitoringRoutes from './routes/monitoring.routes.js';
-import analyticsRoutes from './routes/analytics.routes.js';
-import sessionRoutes from './routes/session.routes.js';
+import { checkCvHealth } from './services/cv.service.js';
+import detectionRoutes from './routes/detection.routes.js';
 import { notFoundMiddleware, errorMiddleware } from './middleware/error.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
+
 const app = express();
 
 app.use(cors({ origin: env.frontendUrl }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use('/uploads', express.static(path.resolve(__dirname, '..', 'uploads')));
+app.use('/storage', express.static(path.join(REPO_ROOT, 'storage')));
 
 app.get('/api/health', async (_req, res) => {
-  const [dbHealth, mlHealth] = await Promise.all([checkDatabaseHealth(), checkMlHealth()]);
+  const cvHealth = await checkCvHealth();
   res.status(200).json({
     status: 'ok',
-    service: 'conveyor-ai-backend',
+    service: 'classical-cv-backend',
     timestamp: new Date().toISOString(),
     services: {
-      database: dbHealth.status,
-      mlService: mlHealth.status,
+      cvService: cvHealth.status,
     },
   });
 });
 
-app.use('/api/videos', videoRoutes);
-app.use('/api/monitoring', monitoringRoutes);
-app.use('/api/analytics', analyticsRoutes);
-app.use('/api/sessions', sessionRoutes);
+app.use('/api/detection', detectionRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);

@@ -1,8 +1,7 @@
 import logging
 from fastapi import FastAPI
+from app.api.detection import router as detection_router
 from app.api.health_routes import router as health_router
-from app.api.video_routes import router as video_router
-from app.api.live_routes import router as live_router
 from app.config.settings import get_settings
 
 settings = get_settings()
@@ -13,11 +12,10 @@ logging.basicConfig(
 )
 
 app = FastAPI(
-    title="ConveyorAI ML Service",
-    version="0.1.0",
-    description="Computer Vision service for conveyor object detection, tracking, counting, and speed estimation.",
+    title="Classical CV Object Detection Service",
+    version="1.0.0",
+    description="Reference-based classical computer vision service for detecting and counting apples and oranges without deep learning.",
 )
 
 app.include_router(health_router)
-app.include_router(video_router)
-app.include_router(live_router)
+app.include_router(detection_router)

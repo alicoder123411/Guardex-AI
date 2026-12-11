@@ -1,4 +1,3 @@
-import os
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -8,12 +7,10 @@ class Settings(BaseSettings):
 
     host: str = "0.0.0.0"
     port: int = 8000
-    yolo_model_path: str = "models/yolo26n.pt"
-    yolo_custom_classes: str = ""
-    yolo_imgsz: int = 960
-    confidence_threshold: float = 0.5
-    device: str = "auto"
     backend_url: str = "http://localhost:5000"
+    max_image_dim: int = 1280
+    min_object_area: int = 400
+    similarity_threshold: float = 0.45
     log_level: str = "INFO"
 
     model_config = SettingsConfigDict(
